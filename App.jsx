@@ -881,13 +881,12 @@ const [editingProfile, setEditingProfile] = useState(false);
   }
 
   function Profile() {
-  
-function Profile() {
   const myPosts = posts.filter(post => post.name === "You");
   const savedPosts = posts.filter(post => saved.includes(post.id));
 
   const shareProfile = async () => {
-    const profileUrl = window.location.origin + "/?user=" + username;
+    const profileUrl =
+      window.location.origin + "/?user=" + encodeURIComponent(username);
 
     try {
       if (navigator.share) {
@@ -929,7 +928,6 @@ function Profile() {
   return (
     <>
       <Header />
-
       <div className="content">
         <h2 className="sectionTitle">Your Profile</h2>
 
@@ -946,13 +944,13 @@ function Profile() {
                 overflow: "hidden",
                 background: "#7956C9"
               }}>
-                {profileImage
-                  ? <img src={profileImage} alt="Profile" style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover"
-                    }} />
-                  : username.charAt(0).toUpperCase()}
+                {profileImage ? (
+                  <img src={profileImage} alt="Profile" style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover"
+                  }} />
+                ) : username.charAt(0).toUpperCase()}
               </div>
 
               <label style={{
@@ -984,14 +982,16 @@ function Profile() {
             </label>
             <input
               value={username}
-              onChange={e => setUsername(e.target.value.replace(/[^a-zA-Z0-9_.]/g, ""))}
+              onChange={e =>
+                setUsername(e.target.value.replace(/[^a-zA-Z0-9_.]/g, ""))
+              }
               placeholder="Your username"
               maxLength={25}
             />
-
-            <label style={{ display: "block", marginTop: 15 }}>
+                       <label style={{ display: "block", marginTop: 15 }}>
               Bio
             </label>
+
             <textarea
               value={bio}
               onChange={e => setBio(e.target.value)}
@@ -1013,6 +1013,7 @@ function Profile() {
                   alert("Name and username are required.");
                   return;
                 }
+
                 setFullName(fullName.trim());
                 setUsername(username.trim());
                 setEditingProfile(false);
@@ -1045,13 +1046,13 @@ function Profile() {
                 background: "#7956C9",
                 overflow: "hidden"
               }}>
-                {profileImage
-                  ? <img src={profileImage} alt="Your profile" style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover"
-                    }} />
-                  : username.charAt(0).toUpperCase()}
+                {profileImage ? (
+                  <img src={profileImage} alt="Your profile" style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover"
+                  }} />
+                ) : username.charAt(0).toUpperCase()}
               </div>
 
               <div>
@@ -1084,9 +1085,8 @@ function Profile() {
               >
                 Share Profile
               </button>
-            </div>
-
-            <div style={{
+            </div> 
+                        <div style={{
               display: "flex",
               justifyContent: "space-around",
               textAlign: "center",
@@ -1098,10 +1098,12 @@ function Profile() {
                 <b>{myPosts.length}</b>
                 <div className="muted smallText">Posts</div>
               </div>
+
               <div>
                 <b>0</b>
                 <div className="muted smallText">Followers</div>
               </div>
+
               <div>
                 <b>0</b>
                 <div className="muted smallText">Following</div>
@@ -1165,8 +1167,8 @@ function Profile() {
       <BottomNav />
     </>
   );
-}
-
+      }
+  
   return (
     <div className="app">
       <style>{styles}</style>
