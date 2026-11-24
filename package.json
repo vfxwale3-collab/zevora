@@ -1,0 +1,11 @@
+
+{
+  "name": "zevora",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "^19.3.0-canary-278794d7-20261002",
+    "react-dom": "^19.3.0-canary-278794d7-20261002",
+    "@supabase/supabase-js": "^2.0.0"
+  }
+}
