@@ -58,10 +58,60 @@ const [editingProfile, setEditingProfile] = useState(false);
 
   const [registeredUsers, setRegisteredUsers] = useState([]);
 
-  const go = (nextPage) => {
-    setPage(nextPage);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+useEffect(() => {
+  let active = true;
+
+  const restoreProfile = async (user) => {
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("username, full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!active) return;
+
+    if (error) {
+      console.error("Profile loading error:", error.message);
+    }
+
+    setEmail(user.email || "");
+
+    setUsername(
+      profile?.username || user.user_metadata?.username || ""
+    );
+
+    setFullName(
+      profile?.full_name || user.user_metadata?.full_name || ""
+    );
+
+    setPage("Home");
   };
+
+  const {
+    data: { subscription }
+  } = supabase.auth.onAuthStateChange((event, session) => {
+
+    if (event === "INITIAL_SESSION" && session?.user) {
+      Promise.resolve().then(() => restoreProfile(session.user));
+    }
+
+    if (event === "SIGNED_OUT") {
+      setPassword("");
+      setLoginIdentity("");
+      setPage("Welcome");
+    }
+  });
+
+  return () => {
+    active = false;
+    subscription.unsubscribe();
+  };
+}, []);
+
+const go = (nextPage) => {
+  setPage(nextPage);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
   const resetSignup = () => {
     setContact(""); setOtp(""); setFullName("");
@@ -72,14 +122,29 @@ const [editingProfile, setEditingProfile] = useState(false);
   };
 
   const sendOTP = () => {
-    if (!contact.trim()) return alert("Please enter your email or mobile number.");
-    if (contactType === "email" &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact))
-      return alert("Please enter a valid email address.");
-    if (contactType === "mobile" && !/^[0-9]{10}$/.test(contact))
-      return alert("Enter a valid 10-digit mobile number.");
-    setOtp(""); go(otpPurpose === "signup" ? "SignupOTP" : "ForgotOTP");
-  };
+  if (!contact.trim()) {
+    return alert("Please enter your email address.");
+  }
+
+  if (contactType !== "email") {
+    return alert("Mobile signup is coming soon. Please use email.");
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+    return alert("Please enter a valid email address.");
+  }
+
+  if (otpPurpose === "forgot") {
+    return alert("Password recovery will be enabled in the next update.");
+  }
+
+  setContact(contact.trim().toLowerCase());
+  go("EnterName");
+};
+
+const verifyOTP = () => {
+  return alert("Email OTP is disabled. Please continue using email signup.");
+};
 
   const verifyOTP = () => {
     if (otp !== "123456") return alert("Incorrect OTP. For this demo, use 123456.");
@@ -106,38 +171,100 @@ const [editingProfile, setEditingProfile] = useState(false);
     /[A-Z]/.test(value) && /[0-9]/.test(value) &&
     /[^A-Za-z0-9]/.test(value);
 
-  const finishSignup = () => {
-    if (!validPassword(password))
-      return alert("Password does not meet all security requirements.");
-    const newUser = {
-      name: fullName, username: usernameInput,
-      contact, password, image: profileImage
-    };
-    setRegisteredUsers(old => [...old, newUser]);
-    setUsername(usernameInput); setEmail(contact);
-    setWelcomeType("new"); go("Success");
-  };
+  const finishSignup = async () => {
+  if (!validPassword(password)) {
+    return alert("Password does not meet all security requirements.");
+  }
 
-  const finishLogin = () => {
-    if (!loginIdentity.trim() || !password.trim())
-      return alert("Enter your username/email/mobile and password.");
-    const identity = loginIdentity.toLowerCase();
-    const found = registeredUsers.find(user =>
-      user.username === identity ||
-      user.contact.toLowerCase() === identity
-    );
-    if (registeredUsers.length > 0 && !found &&
-      identity !== username.toLowerCase() && identity !== email.toLowerCase())
-      return alert("Demo account not found. Create an account first.");
-    if (found && found.password !== password)
-      return alert("Incorrect password.");
-    if (found) {
-      setFullName(found.name); setUsername(found.username);
-      setProfileImage(found.image || "");
+  if (contactType !== "email") {
+    return alert("Please sign up using email for now. Mobile signup is coming soon.");
+  }
+
+  const emailAddress = contact.trim().toLowerCase();
+
+  if (!emailAddress) {
+    return alert("Please enter your email address.");
+  }
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: emailAddress,
+      password: password,
+      options: {
+        data: {
+          username: usernameInput,
+          full_name: fullName
+        }
+      }
+    });
+
+    if (error) {
+      return alert(error.message);
     }
-    setWelcomeType("back"); go("Success");
-  };
 
+    setEmail(emailAddress);
+    setUsername(usernameInput);
+    setPassword("");
+    setLoginIdentity("");
+
+    if (data.session) {
+      setWelcomeType("new");
+      go("Success");
+    } else {
+      alert("Account created! Please check your email and confirm your account before logging in.");
+      go("Welcome");
+    }
+
+  } catch (error) {
+    alert("Signup failed: " + error.message);
+  }
+};
+
+  const finishLogin = async () => {
+  if (!loginIdentity.trim() || !password.trim()) {
+    return alert("Enter your email and password.");
+  }
+
+  const emailAddress = loginIdentity.trim().toLowerCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
+    return alert("Please enter your registered email address.");
+  }
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: emailAddress,
+      password: password
+    });
+
+    if (error) {
+      return alert(error.message);
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("username, full_name")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error("Profile loading error:", profileError.message);
+      alert("Login successful, but profile could not be loaded. Please check your database permissions.");
+    }
+
+    if (profile) {
+      setUsername(profile.username || "");
+      setFullName(profile.full_name || "");
+    }
+
+    setEmail(emailAddress);
+    setWelcomeType("back");
+    go("Success");
+
+  } catch (error) {
+    alert("Login failed: " + error.message);
+  }
+};
   const finishReset = () => {
     if (!validPassword(newPassword)) return alert("Choose a stronger password.");
     if (newPassword !== confirmPassword) return alert("Passwords do not match.");
@@ -332,30 +459,68 @@ const [editingProfile, setEditingProfile] = useState(false);
   }
 
   function Login() {
-    return (
-      <AuthShell title="Welcome back." subtitle="Your people are waiting.">
-        <form onSubmit={event => {event.preventDefault(); finishLogin();}}>
-          <label className="muted smallText">Username, Gmail or mobile number</label>
-          <input className="field" type="text"
-            placeholder="Enter username / email / mobile"
-            value={loginIdentity}
-            onChange={event => setLoginIdentity(event.target.value)} required />
-          <label className="muted smallText">Password</label>
-          <input className="field" type="password" placeholder="Enter your password"
-            value={password} onChange={event => setPassword(event.target.value)} required />
-          <div style={{textAlign:"right",marginBottom:15}}>
-            <button type="button" className="textBtn" onClick={() => {
-              setContact(""); setOtpPurpose("forgot"); go("ForgotContact");
-            }}>Forgot Password?</button>
-          </div>
-          <button className="btn" type="submit">Login →</button>
-        </form>
-        <div style={{textAlign:"center",marginTop:25}}>
-          <p className="muted smallText">New to ZEVORA?</p>
-          <button className="outline" onClick={resetSignup}>Create New Account</button>
+  return (
+    <AuthShell
+      title="Welcome back."
+      subtitle="Your people are waiting."
+    >
+      <form onSubmit={event => {
+        event.preventDefault();
+        finishLogin();
+      }}>
+        <label className="muted smallText">
+          Email address
+        </label>
+
+        <input
+          className="field"
+          type="email"
+          placeholder="Enter your registered email"
+          value={loginIdentity}
+          onChange={event => setLoginIdentity(event.target.value)}
+          required
+        />
+
+        <label className="muted smallText">
+          Password
+        </label>
+
+        <input
+          className="field"
+          type="password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={event => setPassword(event.target.value)}
+          required
+        />
+
+        <div style={{textAlign:"right", marginBottom:15}}>
+          <button
+            type="button"
+            className="textBtn"
+            onClick={() => alert("Password recovery is coming soon.")}
+          >
+            Forgot Password?
+          </button>
         </div>
-      </AuthShell>
-    );
+
+        <button className="btn" type="submit">
+          Login →
+        </button>
+      </form>
+
+      <div style={{textAlign:"center", marginTop:25}}>
+        <p className="muted smallText">New to ZEVORA?</p>
+
+        <button
+          className="outline"
+          onClick={resetSignup}
+        >
+          Create New Account
+        </button>
+      </div>
+    </AuthShell>
+  );
   }
 
   function SignupMethod() {
@@ -380,30 +545,42 @@ const [editingProfile, setEditingProfile] = useState(false);
   }
 
   function SignupContact() {
-    return (
-      <AuthShell title="Let's verify you."
-        subtitle={contactType === "mobile"
-          ? "Enter your mobile number to receive an OTP."
-          : "Enter your Gmail address to receive an OTP."}>
-        <form onSubmit={event => {event.preventDefault();sendOTP();}}>
-          <label className="muted smallText">
-            {contactType === "mobile" ? "Mobile number" : "Gmail address"}
-          </label>
-          <input className="field"
-            type={contactType === "mobile" ? "tel" : "email"}
-            inputMode={contactType === "mobile" ? "numeric" : "email"}
-            placeholder={contactType === "mobile" ? "Enter 10-digit mobile number" : "Enter your email address"}
-            value={contact} onChange={event => setContact(event.target.value)}
-            maxLength={contactType === "mobile" ? 10 : 100} required />
-          <button className="btn" type="submit">Confirm It's You →</button>
-        </form>
-        <p className="muted smallText" style={{marginTop:20}}>
-          We will send a verification code to your selected contact.
-        </p>
-      </AuthShell>
-    );
-  }
+  return (
+    <AuthShell
+      title="Create your account."
+      subtitle="Enter your email address to get started."
+    >
+      <form onSubmit={event => {
+        event.preventDefault();
+        sendOTP();
+      }}>
+        <label className="muted smallText">
+          Email address
+        </label>
 
+        <input
+          className="field"
+          type="email"
+          inputMode="email"
+          placeholder="Enter your email address"
+          value={contact}
+          onChange={event => setContact(event.target.value)}
+          maxLength={100}
+          required
+        />
+
+        <button className="btn" type="submit">
+          Continue →
+        </button>
+      </form>
+
+      <p className="muted smallText" style={{marginTop:20}}>
+        We will send a confirmation link to your email
+        address after account creation.
+      </p>
+    </AuthShell>
+  );
+  }
   function OTPPage() {
     return (
       <AuthShell title="Verify your contact."
@@ -549,32 +726,29 @@ const [editingProfile, setEditingProfile] = useState(false);
   }
   
   function ForgotContact() {
-    return (
-      <AuthShell title="Forgot your password?"
-        subtitle="Enter the registered email or mobile number linked to your account.">
-        <form onSubmit={event => {
-          event.preventDefault();
-          if (!contact.trim()) return alert("Enter your registered contact.");
-          const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
-          const isMobile = /^[0-9]{10}$/.test(contact);
-          if (!isEmail && !isMobile)
-            return alert("Enter a valid email address or 10-digit mobile number.");
-          const registered = registeredUsers.find(
-            user => user.contact.toLowerCase() === contact.toLowerCase()
-          );
-          if (registeredUsers.length>0 && !registered &&
-            contact.toLowerCase()!==email.toLowerCase())
-            return alert("No demo account found with this contact.");
-          setContactType(isEmail?"email":"mobile");
-          setOtpPurpose("forgot"); sendOTP();
-        }}>
-          <label className="muted smallText">Registered email or mobile</label>
-          <input className="field" placeholder="Enter registered contact"
-            value={contact} onChange={event => setContact(event.target.value)} required/>
-          <button className="btn" type="submit">Send Verification OTP →</button>
-        </form>
-      </AuthShell>
-    );
+  return (
+    <AuthShell
+      title="Password recovery"
+      subtitle="Password recovery is not available yet."
+    >
+      <p className="muted smallText" style={{ marginTop: 20 }}>
+        We are working on a secure password reset system.
+        It will be available in a future update.
+      </p>
+
+      <button
+        className="btn"
+        style={{ width: "100%", marginTop: 20 }}
+        onClick={() => {
+          setContact("");
+          setOtpPurpose("signup");
+          go("Login");
+        }}
+      >
+        Back to Login →
+      </button>
+    </AuthShell>
+  );
   }
 
   function ResetPassword() {
@@ -1151,12 +1325,18 @@ const [editingProfile, setEditingProfile] = useState(false);
             <button
               className="outline"
               style={{ width: "100%", marginTop: 25 }}
-              onClick={() => {
-                setPassword("");
-                setLoginIdentity("");
-                setWelcomeType("back");
-                go("Welcome");
-              }}
+              onClick={async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    return alert("Logout failed: " + error.message);
+  }
+
+  setPassword("");
+  setLoginIdentity("");
+  setWelcomeType("back");
+  go("Welcome");
+}}
             >
               Log Out
             </button>
