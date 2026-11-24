@@ -15,6 +15,8 @@ export default function App() {
 
   const [username, setUsername] = useState("rana");
   const [fullName, setFullName] = useState("Rana");
+  const [bio, setBio] = useState("Creating moments. Sharing perspectives.");
+const [editingProfile, setEditingProfile] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [contact, setContact] = useState("");
@@ -879,66 +881,291 @@ export default function App() {
   }
 
   function Profile() {
-    const myPosts = posts.filter(post => post.name==="You");
-    const savedPosts = posts.filter(post => saved.includes(post.id));
+  
+function Profile() {
+  const myPosts = posts.filter(post => post.name === "You");
+  const savedPosts = posts.filter(post => saved.includes(post.id));
 
-    return (
-      <>
-        <Header/>
-        <div className="content">
-          <h2 className="sectionTitle">Your Profile</h2>
-          <div style={{display:"flex",alignItems:"center",gap:18}}>
-            <div className="avatar" style={{width:76,height:76,fontSize:30,margin:0,background:"#7956C9"}}>
-              {profileImage?<img src={profileImage} alt="Your profile"/>:username.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <h3 style={{margin:"0 0 5px"}}>{fullName}</h3>
-              <span className="muted smallText">@{username}</span>
-            </div>
-          </div>
+  const shareProfile = async () => {
+    const profileUrl = window.location.origin + "/?user=" + username;
 
-          <p className="muted smallText" style={{marginTop:20}}>
-            Creating moments. Sharing perspectives.
-          </p>
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: fullName + " on ZEVORA",
+          text: "Connect with me on ZEVORA!",
+          url: profileUrl
+        });
+      } else {
+        await navigator.clipboard.writeText(profileUrl);
+        alert("Profile link copied!");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        alert("Unable to share profile.");
+      }
+    }
+  };
 
-          <div style={{display:"flex",justifyContent:"space-around",textAlign:"center",
-            padding:"20px 0",borderTop:"1px solid #292530",borderBottom:"1px solid #292530"}}>
-            <div><b>{myPosts.length}</b><div className="muted smallText">Posts</div></div>
-            <div><b>0</b><div className="muted smallText">Followers</div></div>
-            <div><b>0</b><div className="muted smallText">Following</div></div>
-          </div>
+  const updatePhoto = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-          <h3>My Posts</h3>
-          {myPosts.length===0
-            ? <div className="empty">Your posts will appear here.</div>
-            : myPosts.map(post => (
-              <div className="card" key={post.id}>
-                <p>{post.caption}</p>
-                <span className="muted smallText">{post.likes+(liked.includes(post.id)?1:0)} likes</span>
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image.");
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Image must be smaller than 2 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => setProfileImage(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <>
+      <Header />
+
+      <div className="content">
+        <h2 className="sectionTitle">Your Profile</h2>
+
+        {editingProfile ? (
+          <div className="card" style={{ padding: 20 }}>
+            <h3>Edit Profile</h3>
+
+            <div style={{ textAlign: "center", margin: "20px 0" }}>
+              <div className="avatar" style={{
+                width: 90,
+                height: 90,
+                fontSize: 34,
+                margin: "auto",
+                overflow: "hidden",
+                background: "#7956C9"
+              }}>
+                {profileImage
+                  ? <img src={profileImage} alt="Profile" style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover"
+                    }} />
+                  : username.charAt(0).toUpperCase()}
               </div>
-            ))}
 
-          <h3 style={{marginTop:28}}>Saved Posts</h3>
-          {savedPosts.length===0
-            ? <div className="empty" style={{padding:25}}>Posts you save will appear here.</div>
-            : savedPosts.map(post => (
-              <div className="card" key={post.id}>
-                <b>{post.name}</b>
-                <p>{post.caption}</p>
-                <button className="textBtn smallText"
-                  onClick={() => toggleSave(post.id)}>Remove from saved</button>
+              <label style={{
+                display: "inline-block",
+                marginTop: 12,
+                color: "#B99AFF",
+                cursor: "pointer"
+              }}>
+                Change Profile Photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={updatePhoto}
+                  style={{ display: "none" }}
+                />
+              </label>
+            </div>
+
+            <label>Full Name</label>
+            <input
+              value={fullName}
+              onChange={e => setFullName(e.target.value)}
+              placeholder="Your full name"
+              maxLength={40}
+            />
+
+            <label style={{ display: "block", marginTop: 15 }}>
+              Username
+            </label>
+            <input
+              value={username}
+              onChange={e => setUsername(e.target.value.replace(/[^a-zA-Z0-9_.]/g, ""))}
+              placeholder="Your username"
+              maxLength={25}
+            />
+
+            <label style={{ display: "block", marginTop: 15 }}>
+              Bio
+            </label>
+            <textarea
+              value={bio}
+              onChange={e => setBio(e.target.value)}
+              placeholder="Write something about yourself..."
+              maxLength={150}
+              rows={4}
+              style={{ width: "100%", boxSizing: "border-box" }}
+            />
+
+            <div className="muted smallText" style={{ textAlign: "right" }}>
+              {bio.length}/150
+            </div>
+
+            <button
+              className="primary"
+              style={{ width: "100%", marginTop: 18 }}
+              onClick={() => {
+                if (!fullName.trim() || !username.trim()) {
+                  alert("Name and username are required.");
+                  return;
+                }
+                setFullName(fullName.trim());
+                setUsername(username.trim());
+                setEditingProfile(false);
+              }}
+            >
+              Save Changes
+            </button>
+
+            <button
+              className="outline"
+              style={{ width: "100%", marginTop: 10 }}
+              onClick={() => setEditingProfile(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <>
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 18,
+              marginTop: 20
+            }}>
+              <div className="avatar" style={{
+                width: 82,
+                height: 82,
+                fontSize: 32,
+                margin: 0,
+                background: "#7956C9",
+                overflow: "hidden"
+              }}>
+                {profileImage
+                  ? <img src={profileImage} alt="Your profile" style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover"
+                    }} />
+                  : username.charAt(0).toUpperCase()}
               </div>
-            ))}
 
-          <button className="outline" style={{marginTop:20}}
-            onClick={() => {
-              setPassword("");setLoginIdentity("");setWelcomeType("back");go("Welcome");
-            }}>Log Out</button>
-        </div>
-        <BottomNav/>
-      </>
-    );
-  }
+              <div>
+                <h3 style={{ margin: "0 0 5px" }}>{fullName}</h3>
+                <span className="muted smallText">@{username}</span>
+              </div>
+            </div>
+
+            <p className="muted smallText" style={{ marginTop: 18 }}>
+              {bio}
+            </p>
+
+            <div style={{
+              display: "flex",
+              gap: 10,
+              margin: "20px 0"
+            }}>
+              <button
+                className="primary"
+                style={{ flex: 1 }}
+                onClick={() => setEditingProfile(true)}
+              >
+                Edit Profile
+              </button>
+
+              <button
+                className="outline"
+                style={{ flex: 1 }}
+                onClick={shareProfile}
+              >
+                Share Profile
+              </button>
+            </div>
+
+            <div style={{
+              display: "flex",
+              justifyContent: "space-around",
+              textAlign: "center",
+              padding: "20px 0",
+              borderTop: "1px solid #292530",
+              borderBottom: "1px solid #292530"
+            }}>
+              <div>
+                <b>{myPosts.length}</b>
+                <div className="muted smallText">Posts</div>
+              </div>
+              <div>
+                <b>0</b>
+                <div className="muted smallText">Followers</div>
+              </div>
+              <div>
+                <b>0</b>
+                <div className="muted smallText">Following</div>
+              </div>
+            </div>
+
+            <h3 style={{ marginTop: 25 }}>My Posts</h3>
+
+            {myPosts.length === 0 ? (
+              <div className="empty">
+                Your posts will appear here.
+              </div>
+            ) : (
+              myPosts.map(post => (
+                <div className="card" key={post.id}>
+                  <p>{post.caption}</p>
+                  <span className="muted smallText">
+                    {post.likes + (liked.includes(post.id) ? 1 : 0)} likes
+                  </span>
+                </div>
+              ))
+            )}
+
+            <h3 style={{ marginTop: 28 }}>Saved Posts</h3>
+
+            {savedPosts.length === 0 ? (
+              <div className="empty" style={{ padding: 25 }}>
+                Posts you save will appear here.
+              </div>
+            ) : (
+              savedPosts.map(post => (
+                <div className="card" key={post.id}>
+                  <b>{post.name}</b>
+                  <p>{post.caption}</p>
+                  <button
+                    className="textBtn smallText"
+                    onClick={() => toggleSave(post.id)}
+                  >
+                    Remove from saved
+                  </button>
+                </div>
+              ))
+            )}
+
+            <button
+              className="outline"
+              style={{ width: "100%", marginTop: 25 }}
+              onClick={() => {
+                setPassword("");
+                setLoginIdentity("");
+                setWelcomeType("back");
+                go("Welcome");
+              }}
+            >
+              Log Out
+            </button>
+          </>
+        )}
+      </div>
+
+      <BottomNav />
+    </>
+  );
+}
 
   return (
     <div className="app">
