@@ -145,9 +145,7 @@ const go = (nextPage) => {
 const verifyOTP = () => {
   return alert("Email OTP is disabled. Please continue using email signup.");
 };
-
   
-
   const checkUsername = (value) => {
     const clean = value.toLowerCase().replace(/[^a-z0-9._]/g, "");
     setUsernameInput(clean);
