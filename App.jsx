@@ -316,7 +316,7 @@ const verifyOTP = () => {
       alert("Sharing is not available in this browser.");
     }
   };
-
+ 
   const styles = `
     *{box-sizing:border-box}
     body{margin:0;background:#09090D;color:#F4F0FA;font-family:Arial,sans-serif}
