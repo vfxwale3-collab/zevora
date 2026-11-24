@@ -1,11 +1,19 @@
-
 {
   "name": "zevora",
   "private": true,
+  "version": "1.0.0",
   "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite",
+    "preview": "vite preview"
+  },
   "dependencies": {
     "react": "^19.3.0-canary-278794d7-20261002",
     "react-dom": "^19.3.0-canary-278794d7-20261002",
     "@supabase/supabase-js": "^2.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
   }
 }
