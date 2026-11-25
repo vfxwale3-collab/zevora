@@ -146,14 +146,34 @@ const verifyOTP = () => {
   return alert("Email OTP is disabled. Please continue using email signup.");
 };
   
-  const checkUsername = (value) => {
-    const clean = value.toLowerCase().replace(/[^a-z0-9._]/g, "");
-    setUsernameInput(clean);
-    const taken = ["admin", "support", "zevora", "rana",
-      "aarav.jpg", "kiara.creates", "dev.visuals"];
-    const exists = registeredUsers.some(user => user.username === clean);
-    setUsernameAvailable(clean.length >= 3 && !taken.includes(clean) && !exists);
-  };
+  
+const checkUsername = (value) => {
+  const clean = value.toLowerCase().replace(/[^a-z0-9._]/g, "");
+  setUsernameInput(clean);
+
+  const taken = [
+    "admin",
+    "support",
+    "zevora",
+    "aarav.jpg",
+    "kiara.creates",
+    "dev.visuals"
+  ];
+
+  const exists = registeredUsers.some(
+    user => user.username === clean
+  );
+
+  const isStylo = /^[a-z]{4,5}$/.test(clean);
+
+  setUsernameAvailable(
+    clean.length >= 4 &&
+    !taken.includes(clean) &&
+    !exists &&
+    !isStylo
+  );
+};
+
 
   const suggestUsernames = () => {
     const base = fullName.toLowerCase().trim()
