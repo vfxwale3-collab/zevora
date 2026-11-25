@@ -41,8 +41,8 @@ const [editingProfile, setEditingProfile] = useState(false);
       likes: 248, time: "2 hours ago", category: "Photography"
     },
     {
-      id: 2, name: "Kiara Sharma", user: "@kiara.creates",
-      avatar: "K", color: "#B45E9B",
+      id: 2, name: "Yashika Sharma", user: "@Yashika.creates",
+      avatar: "Y", color: "#B45E9B",
       caption: "Finding beauty in the little things. 🌸",
       image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900",
       likes: 512, time: "5 hours ago", category: "Lifestyle"
@@ -684,6 +684,7 @@ function EnterName() {
   
 function ChooseUsername() {
   const suggestions = suggestUsernames();
+  const isStylo = /^[a-z]{4,5}$/.test(usernameInput);
 
   return AuthShell({
     title: "Choose your username.",
@@ -700,7 +701,7 @@ function ChooseUsername() {
             onChange={event => checkUsername(event.target.value)}
             maxLength={24}
             style={{
-              borderColor: usernameInput.length < 3
+              borderColor: usernameInput.length < 4
                 ? "#393342"
                 : usernameAvailable ? "#42B883" : "#E45D73",
               paddingRight: 48
@@ -714,19 +715,25 @@ function ChooseUsername() {
             color:usernameAvailable ? "#42B883" : "#E45D73",
             fontSize:19
           }}>
-            {usernameInput.length < 3 ? "" : usernameAvailable ? "✓" : "✕"}
+            {usernameInput.length < 4
+              ? ""
+              : usernameAvailable ? "✓" : "✕"}
           </span>
         </div>
 
         <p className="smallText" style={{
-          color:usernameAvailable ? "#42B883" : "#E45D73",
+          color: usernameAvailable ? "#42B883" : "#E45D73",
           marginTop:-10
         }}>
-          {usernameInput.length < 3
-            ? "Minimum 3 characters required."
-            : usernameAvailable
-              ? "Username available!"
-              : "Username unavailable. Try another."}
+          {usernameInput.length === 0
+            ? "Choose a username."
+            : usernameInput.length < 4
+              ? "At least 4 characters required."
+              : isStylo
+                ? "This Stylo username requires ZEVORA Admin approval."
+                : usernameAvailable
+                  ? "Username available!"
+                  : "This username is already taken."}
         </p>
 
         <p className="muted smallText">Suggestions for you</p>
@@ -749,7 +756,10 @@ function ChooseUsername() {
             setUsername(usernameInput);
             go("ProfilePicture");
           }}
-          style={{marginTop:16,opacity:usernameAvailable ? 1 : .45}}
+          style={{
+            marginTop:16,
+            opacity:usernameAvailable ? 1 : .45
+          }}
         >
           Confirm Username →
         </button>
@@ -757,6 +767,7 @@ function ChooseUsername() {
     )
   });
 }
+
 
 
   function ProfilePicture() {
