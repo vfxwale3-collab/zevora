@@ -453,70 +453,73 @@ const verifyOTP = () => {
     );
   }
 
-  function Login() {
-  return (
-    <AuthShell
-      title="Welcome back."
-      subtitle="Your people are waiting."
-    >
-      <form onSubmit={event => {
-        event.preventDefault();
-        finishLogin();
-      }}>
-        <label className="muted smallText">
-          Email address
-        </label>
+  
+function Login() {
+  return AuthShell({
+    title: "Welcome back.",
+    subtitle: "Your people are waiting.",
+    children: (
+      <>
+        <form onSubmit={event => {
+          event.preventDefault();
+          finishLogin();
+        }}>
+          <label className="muted smallText">
+            Email address
+          </label>
 
-        <input
-          className="field"
-          type="email"
-          placeholder="Enter your registered email"
-          value={loginIdentity}
-          onChange={event => setLoginIdentity(event.target.value)}
-          required
-        />
+          <input
+            className="field"
+            type="email"
+            placeholder="Enter your registered email"
+            value={loginIdentity}
+            onChange={event => setLoginIdentity(event.target.value)}
+            required
+          />
 
-        <label className="muted smallText">
-          Password
-        </label>
+          <label className="muted smallText">
+            Password
+          </label>
 
-        <input
-          className="field"
-          type="password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={event => setPassword(event.target.value)}
-          required
-        />
+          <input
+            className="field"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={event => setPassword(event.target.value)}
+            required
+          />
 
-        <div style={{textAlign:"right", marginBottom:15}}>
+          <div style={{textAlign:"right", marginBottom:15}}>
+            <button
+              type="button"
+              className="textBtn"
+              onClick={() => alert("Password recovery is coming soon.")}
+            >
+              Forgot Password?
+            </button>
+          </div>
+
+          <button className="btn" type="submit">
+            Login →
+          </button>
+        </form>
+
+        <div style={{textAlign:"center", marginTop:25}}>
+          <p className="muted smallText">New to ZEVORA?</p>
+
           <button
-            type="button"
-            className="textBtn"
-            onClick={() => alert("Password recovery is coming soon.")}
+            className="outline"
+            onClick={resetSignup}
           >
-            Forgot Password?
+            Create New Account
           </button>
         </div>
+      </>
+    )
+  });
+}
 
-        <button className="btn" type="submit">
-          Login →
-        </button>
-      </form>
-
-      <div style={{textAlign:"center", marginTop:25}}>
-        <p className="muted smallText">New to ZEVORA?</p>
-
-        <button
-          className="outline"
-          onClick={resetSignup}
-        >
-          Create New Account
-        </button>
-      </div>
-    </AuthShell>
-  );
-  }
 
   function SignupMethod() {
     return (
@@ -539,115 +542,202 @@ const verifyOTP = () => {
     );
   }
 
-  function SignupContact() {
-  return (
-    <AuthShell
-      title="Create your account."
-      subtitle="Enter your email address to get started."
-    >
+  
+function SignupContact() {
+  return AuthShell({
+    title: "Create your account.",
+    subtitle: "Enter your email address to get started.",
+    children: (
+      <>
+        <form onSubmit={event => {
+          event.preventDefault();
+          sendOTP();
+        }}>
+          <label className="muted smallText">
+            Email address
+          </label>
+
+          <input
+            className="field"
+            type="email"
+            inputMode="email"
+            placeholder="Enter your email address"
+            value={contact}
+            onChange={event => setContact(event.target.value)}
+            maxLength={100}
+            required
+          />
+
+          <button className="btn" type="submit">
+            Continue →
+          </button>
+        </form>
+
+        <p className="muted smallText" style={{marginTop:20}}>
+          We will send a confirmation link to your email
+          address after account creation.
+        </p>
+      </>
+    )
+  });
+}
+
+
+function OTPPage() {
+  return AuthShell({
+    title: "Verify your contact.",
+    subtitle: `Enter the 6-digit OTP sent to ${contact}.`,
+    children: (
+      <>
+        <form onSubmit={event => {
+          event.preventDefault();
+          verifyOTP();
+        }}>
+          <label className="muted smallText">Verification code</label>
+
+          <input
+            className="field"
+            type="text"
+            inputMode="numeric"
+            placeholder="Enter 123456"
+            value={otp}
+            onChange={event => setOtp(
+              event.target.value.replace(/[^0-9]/g, "").slice(0, 6)
+            )}
+            maxLength={6}
+            required
+          />
+
+          <button className="btn" type="submit">
+            Verify OTP →
+          </button>
+        </form>
+
+        <p className="muted smallText" style={{marginTop:18}}>
+          Demo OTP: 123456
+        </p>
+
+        <button
+          className="textBtn"
+          onClick={() => alert("Demo OTP: 123456")}
+        >
+          Resend OTP
+        </button>
+      </>
+    )
+  });
+}
+  
+  
+function EnterName() {
+  return AuthShell({
+    title: "What should we call you?",
+    subtitle: "Enter your name. You can change your profile details later.",
+    children: (
       <form onSubmit={event => {
         event.preventDefault();
-        sendOTP();
+        if (!fullName.trim()) {
+          return alert("Please enter your name.");
+        }
+        checkUsername(suggestUsernames()[0]);
+        go("ChooseUsername");
       }}>
-        <label className="muted smallText">
-          Email address
-        </label>
+        <label className="muted smallText">Your name</label>
 
         <input
           className="field"
-          type="email"
-          inputMode="email"
-          placeholder="Enter your email address"
-          value={contact}
-          onChange={event => setContact(event.target.value)}
-          maxLength={100}
+          placeholder="Enter your full name"
+          value={fullName}
+          onChange={event => setFullName(event.target.value)}
+          maxLength={40}
           required
         />
 
         <button className="btn" type="submit">
-          Continue →
+          Confirm Name →
         </button>
       </form>
+    )
+  });
+}
 
-      <p className="muted smallText" style={{marginTop:20}}>
-        We will send a confirmation link to your email
-        address after account creation.
-      </p>
-    </AuthShell>
-  );
-  }
-  function OTPPage() {
-    return (
-      <AuthShell title="Verify your contact."
-        subtitle={`Enter the 6-digit OTP sent to ${contact}.`}>
-        <form onSubmit={event => {event.preventDefault();verifyOTP();}}>
-          <label className="muted smallText">Verification code</label>
-          <input className="field" type="text" inputMode="numeric"
-            placeholder="Enter 123456" value={otp}
-            onChange={event => setOtp(event.target.value.replace(/[^0-9]/g,"").slice(0,6))}
-            maxLength={6} required />
-          <button className="btn" type="submit">Verify OTP →</button>
-        </form>
-        <p className="muted smallText" style={{marginTop:18}}>Demo OTP: 123456</p>
-        <button className="textBtn" onClick={() => alert("Demo OTP: 123456")}>
-          Resend OTP
-        </button>
-      </AuthShell>
-    );
-  }
+  
+function ChooseUsername() {
+  const suggestions = suggestUsernames();
 
-  function EnterName() {
-    return (
-      <AuthShell title="What should we call you?"
-        subtitle="Enter your name. You can change your profile details later.">
-        <form onSubmit={event => {
-          event.preventDefault();
-          if (!fullName.trim()) return alert("Please enter your name.");
-          checkUsername(suggestUsernames()[0]); go("ChooseUsername");
-        }}>
-          <label className="muted smallText">Your name</label>
-          <input className="field" placeholder="Enter your full name"
-            value={fullName} onChange={event => setFullName(event.target.value)}
-            maxLength={40} required />
-          <button className="btn" type="submit">Confirm Name →</button>
-        </form>
-      </AuthShell>
-    );
-  }
-
-  function ChooseUsername() {
-    const suggestions = suggestUsernames();
-    return (
-      <AuthShell title="Choose your username."
-        subtitle="This is how people will find you on ZEVORA.">
+  return AuthShell({
+    title: "Choose your username.",
+    subtitle: "This is how people will find you on ZEVORA.",
+    children: (
+      <>
         <label className="muted smallText">Username</label>
+
         <div style={{position:"relative"}}>
-          <input className="field" placeholder="Choose a unique username"
-            value={usernameInput} onChange={event => checkUsername(event.target.value)}
-            maxLength={24} style={{borderColor:usernameInput.length<3?"#393342":usernameAvailable?"#42B883":"#E45D73",paddingRight:48}} />
-          <span style={{position:"absolute",right:16,top:23,color:usernameAvailable?"#42B883":"#E45D73",fontSize:19}}>
-            {usernameInput.length<3?"":usernameAvailable?"✓":"✕"}
+          <input
+            className="field"
+            placeholder="Choose a unique username"
+            value={usernameInput}
+            onChange={event => checkUsername(event.target.value)}
+            maxLength={24}
+            style={{
+              borderColor: usernameInput.length < 3
+                ? "#393342"
+                : usernameAvailable ? "#42B883" : "#E45D73",
+              paddingRight: 48
+            }}
+          />
+
+          <span style={{
+            position:"absolute",
+            right:16,
+            top:23,
+            color:usernameAvailable ? "#42B883" : "#E45D73",
+            fontSize:19
+          }}>
+            {usernameInput.length < 3 ? "" : usernameAvailable ? "✓" : "✕"}
           </span>
         </div>
-        <p className="smallText" style={{color:usernameAvailable?"#42B883":"#E45D73",marginTop:-10}}>
-          {usernameInput.length<3?"Minimum 3 characters required.":usernameAvailable?"Username available!":"Username unavailable. Try another."}
+
+        <p className="smallText" style={{
+          color:usernameAvailable ? "#42B883" : "#E45D73",
+          marginTop:-10
+        }}>
+          {usernameInput.length < 3
+            ? "Minimum 3 characters required."
+            : usernameAvailable
+              ? "Username available!"
+              : "Username unavailable. Try another."}
         </p>
+
         <p className="muted smallText">Suggestions for you</p>
+
         {suggestions.map(suggestion => (
-          <button key={suggestion} className="outline"
+          <button
+            key={suggestion}
+            className="outline"
             style={{marginBottom:9,textAlign:"left"}}
-            onClick={() => checkUsername(suggestion)}>
+            onClick={() => checkUsername(suggestion)}
+          >
             @{suggestion} <span className="purple">＋</span>
           </button>
         ))}
-        <button className="btn" disabled={!usernameAvailable}
-          onClick={() => {setUsername(usernameInput);go("ProfilePicture");}}
-          style={{marginTop:16,opacity:usernameAvailable?1:.45}}>
+
+        <button
+          className="btn"
+          disabled={!usernameAvailable}
+          onClick={() => {
+            setUsername(usernameInput);
+            go("ProfilePicture");
+          }}
+          style={{marginTop:16,opacity:usernameAvailable ? 1 : .45}}
+        >
           Confirm Username →
         </button>
-      </AuthShell>
-    );
-  }
+      </>
+    )
+  });
+}
+
 
   function ProfilePicture() {
     const selectImage = event => {
@@ -698,27 +788,51 @@ const verifyOTP = () => {
     );
   }
 
-  function CreatePassword() {
-    return (
-      <AuthShell title="Secure your account."
-        subtitle="Create a strong password to protect your ZEVORA account.">
-        <form onSubmit={event => {event.preventDefault();finishSignup();}}>
-          <label className="muted smallText">Create password</label>
-          <input className="field" type={showPassword?"text":"password"}
-            placeholder="Create a strong password" value={password}
-            onChange={event => setPassword(event.target.value)} required />
-          <PasswordRules value={password}/>
-          <button type="button" className="textBtn"
-            onClick={() => setShowPassword(!showPassword)}>
-            {showPassword?"Hide password":"Show password"}
-          </button>
-          <button className="btn" type="submit" disabled={!validPassword(password)}>
-            Create My Account →
-          </button>
-        </form>
-      </AuthShell>
-    );
-  }
+  
+
+function CreatePassword() {
+  return AuthShell({
+    title: "Secure your account.",
+    subtitle: "Create a strong password to protect your ZEVORA account.",
+    children: (
+      <form onSubmit={event => {
+        event.preventDefault();
+        finishSignup();
+      }}>
+        <label className="muted smallText">Create password</label>
+
+        <input
+          className="field"
+          type={showPassword ? "text" : "password"}
+          placeholder="Create a strong password"
+          value={password}
+          onChange={event => setPassword(event.target.value)}
+          required
+        />
+
+        <PasswordRules value={password} />
+
+        <button
+          type="button"
+          className="textBtn"
+          onClick={() => setShowPassword(!showPassword)}
+        >
+          {showPassword ? "Hide password" : "Show password"}
+        </button>
+
+        <button
+          className="btn"
+          type="submit"
+          disabled={!validPassword(password)}
+        >
+          Create My Account →
+        </button>
+      </form>
+    )
+  });
+}
+
+
   
   function ForgotContact() {
   return (
@@ -746,26 +860,52 @@ const verifyOTP = () => {
   );
   }
 
-  function ResetPassword() {
-    return (
-      <AuthShell title="Create a new password."
-        subtitle="Your contact has been verified. Choose a new strong password.">
-        <form onSubmit={event => {event.preventDefault();finishReset();}}>
-          <label className="muted smallText">New password</label>
-          <input className="field" type="password" placeholder="Enter new password"
-            value={newPassword} onChange={event => setNewPassword(event.target.value)} required/>
-          <PasswordRules value={newPassword}/>
-          <label className="muted smallText">Confirm new password</label>
-          <input className="field" type="password" placeholder="Re-enter new password"
-            value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required/>
-          <button className="btn" type="submit"
-            disabled={!validPassword(newPassword)||newPassword!==confirmPassword}>
-            Reset Password →
-          </button>
-        </form>
-      </AuthShell>
-    );
-  }
+ 
+
+function ResetPassword() {
+  return AuthShell({
+    title: "Create a new password.",
+    subtitle: "Your contact has been verified. Choose a new strong password.",
+    children: (
+      <form onSubmit={event => {
+        event.preventDefault();
+        finishReset();
+      }}>
+        <label className="muted smallText">New password</label>
+
+        <input
+          className="field"
+          type="password"
+          placeholder="Enter new password"
+          value={newPassword}
+          onChange={event => setNewPassword(event.target.value)}
+          required
+        />
+
+        <PasswordRules value={newPassword} />
+
+        <label className="muted smallText">Confirm new password</label>
+
+        <input
+          className="field"
+          type="password"
+          placeholder="Re-enter new password"
+          value={confirmPassword}
+          onChange={event => setConfirmPassword(event.target.value)}
+          required
+        />
+
+        <button
+          className="btn"
+          type="submit"
+          disabled={!validPassword(newPassword) || newPassword !== confirmPassword}
+        >
+          Reset Password →
+        </button>
+      </form>
+    )
+  });
+}
 
   function Success() {
     useEffect(() => {
@@ -1349,17 +1489,17 @@ const verifyOTP = () => {
       <style>{styles}</style>
 
       {page==="Welcome" && <Welcome/>}
-      {page==="Login" && <Login/>}
+      {page==="Login" && Login()}
       {page==="SignupMethod" && <SignupMethod/>}
-      {page==="SignupContact" && <SignupContact/>}
-      {page==="SignupOTP" && <OTPPage/>}
-      {page==="EnterName" && <EnterName/>}
-      {page==="ChooseUsername" && <ChooseUsername/>}
+      {page==="SignupContact" && SignupContact()}
+      {page==="SignupOTP" && OTPPage()}
+      {page==="EnterName" && EnterName()}
+      {page==="ChooseUsername" && ChooseUsername()}
       {page==="ProfilePicture" && <ProfilePicture/>}
-      {page==="CreatePassword" && <CreatePassword/>}
+      {page==="CreatePassword" && CreatePassword()}
       {page==="ForgotContact" && <ForgotContact/>}
-      {page==="ForgotOTP" && <OTPPage/>}
-      {page==="ResetPassword" && <ResetPassword/>}
+      {page==="ForgotOTP" && OTPPage()}
+      {page==="ResetPassword" && ResetPassword()}
       {page==="Success" && <Success/>}
       {page==="Home" && <Home/>}
       {page==="Explore" && <Explore/>}
