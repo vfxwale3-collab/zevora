@@ -28,6 +28,8 @@ const [editingProfile, setEditingProfile] = useState(false);
   const [profileImage, setProfileImage] = useState("");
   const [usernameInput, setUsernameInput] = useState("");
   const [usernameAvailable, setUsernameAvailable] = useState(false);
+  const usernameCheckTimer = useRef(null);
+  const usernameCheckRequest = useRef(0);
   const [welcomeType, setWelcomeType] = useState("new");
   const [loginIdentity, setLoginIdentity] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -147,32 +149,64 @@ const verifyOTP = () => {
 };
   
   
+
 const checkUsername = (value) => {
   const clean = value.toLowerCase().replace(/[^a-z0-9._]/g, "");
   setUsernameInput(clean);
+
+  const requestId = ++usernameCheckRequest.current;
+
+  if (usernameCheckTimer.current) {
+    clearTimeout(usernameCheckTimer.current);
+  }
 
   const taken = [
     "admin",
     "support",
     "zevora",
     "aarav.jpg",
-    "kiara.creates",
+    "yashika.creates",
     "dev.visuals"
   ];
 
-  const exists = registeredUsers.some(
-    user => user.username === clean
+  const existsLocally = registeredUsers.some(
+    user => user.username?.toLowerCase() === clean
   );
 
   const isStylo = /^[a-z]{4,5}$/.test(clean);
 
-  setUsernameAvailable(
-    clean.length >= 4 &&
-    !taken.includes(clean) &&
-    !exists &&
-    !isStylo
-  );
+  if (
+    clean.length < 4 ||
+    taken.includes(clean) ||
+    existsLocally ||
+    isStylo
+  ) {
+    setUsernameAvailable(false);
+    return;
+  }
+
+  setUsernameAvailable(false);
+
+  usernameCheckTimer.current = setTimeout(async () => {
+    const { data, error } = await supabase.rpc(
+  "check_username_available",
+  { p_username: clean }
+);
+
+    if (requestId !== usernameCheckRequest.current) {
+      return;
+    }
+
+    if (error) {
+      console.error("Username check error:", error.message);
+      alert("Could not verify username. Please try again.");
+      return;
+    }
+
+    setUsernameAvailable(!data);
+  }, 500);
 };
+
 
 
   const suggestUsernames = () => {
