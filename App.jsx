@@ -1,6 +1,8 @@
 
+
 import React, { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabase.jsx";
+
 export default function App() {
   const [page, setPage] = useState("Welcome");
   const [tab, setTab] = useState("Following");
@@ -16,7 +18,8 @@ export default function App() {
   const [username, setUsername] = useState("rana");
   const [fullName, setFullName] = useState("Rana");
   const [bio, setBio] = useState("Creating moments. Sharing perspectives.");
-const [editingProfile, setEditingProfile] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [contact, setContact] = useState("");
@@ -25,14 +28,19 @@ const [editingProfile, setEditingProfile] = useState(false);
   const [otpPurpose, setOtpPurpose] = useState("signup");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
   const [profileImage, setProfileImage] = useState("");
   const [usernameInput, setUsernameInput] = useState("");
   const [usernameAvailable, setUsernameAvailable] = useState(false);
+
   const usernameCheckTimer = useRef(null);
   const usernameCheckRequest = useRef(0);
+
   const [welcomeType, setWelcomeType] = useState("new");
   const [loginIdentity, setLoginIdentity] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
 
   const [posts, setPosts] = useState([
     {
@@ -508,6 +516,7 @@ const checkUsername = (value) => {
   }
 
   
+
 function Login() {
   return AuthShell({
     title: "Welcome back.",
@@ -535,14 +544,35 @@ function Login() {
             Password
           </label>
 
-          <input
-            className="field"
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={event => setPassword(event.target.value)}
-            required
-          />
+          <div style={{position:"relative"}}>
+            <input
+              className="field"
+              type={showLoginPassword ? "text" : "password"}
+              placeholder="Enter your password"
+              value={password}
+              onChange={event => setPassword(event.target.value)}
+              required
+              style={{paddingRight:50}}
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowLoginPassword(!showLoginPassword)}
+              style={{
+                position:"absolute",
+                right:14,
+                top:17,
+                background:"transparent",
+                border:"none",
+                color:"#A99BBE",
+                cursor:"pointer",
+                fontSize:18
+              }}
+              aria-label={showLoginPassword ? "Hide password" : "Show password"}
+            >
+              {showLoginPassword ? "🙈" : "👁️"}
+            </button>
+          </div>
 
           <div style={{textAlign:"right", marginBottom:15}}>
             <button
@@ -573,6 +603,7 @@ function Login() {
     )
   });
 }
+
 
 
   function SignupMethod() {
@@ -855,6 +886,7 @@ function ChooseUsername() {
 
   
 
+
 function CreatePassword() {
   return AuthShell({
     title: "Secure your account.",
@@ -866,24 +898,37 @@ function CreatePassword() {
       }}>
         <label className="muted smallText">Create password</label>
 
-        <input
-          className="field"
-          type={showPassword ? "text" : "password"}
-          placeholder="Create a strong password"
-          value={password}
-          onChange={event => setPassword(event.target.value)}
-          required
-        />
+        <div style={{position:"relative"}}>
+          <input
+            className="field"
+            type={showCreatePassword ? "text" : "password"}
+            placeholder="Create a strong password"
+            value={password}
+            onChange={event => setPassword(event.target.value)}
+            required
+            style={{paddingRight:50}}
+          />
+
+          <button
+            type="button"
+            onClick={() => setShowCreatePassword(!showCreatePassword)}
+            style={{
+              position:"absolute",
+              right:14,
+              top:17,
+              background:"transparent",
+              border:"none",
+              color:"#A99BBE",
+              cursor:"pointer",
+              fontSize:18
+            }}
+            aria-label={showCreatePassword ? "Hide password" : "Show password"}
+          >
+            {showCreatePassword ? "🙈" : "👁️"}
+          </button>
+        </div>
 
         <PasswordRules value={password} />
-
-        <button
-          type="button"
-          className="textBtn"
-          onClick={() => setShowPassword(!showPassword)}
-        >
-          {showPassword ? "Hide password" : "Show password"}
-        </button>
 
         <button
           className="btn"
@@ -896,6 +941,7 @@ function CreatePassword() {
     )
   });
 }
+
 
 
   
