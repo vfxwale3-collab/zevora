@@ -203,7 +203,7 @@ const checkUsername = (value) => {
       return;
     }
 
-    setUsernameAvailable(!data);
+    setUsernameAvailable(data === true);
   }, 500);
 };
 
