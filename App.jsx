@@ -1342,7 +1342,15 @@ function Home() {
         </div>
 
         <div className="story">
-          <div className="storyItem">
+          <div
+  className="storyItem"
+  style={{
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: 6
+  }}
+>
             <div style={{
               position: "relative",
               display: "inline-block",
@@ -1404,7 +1412,16 @@ function Home() {
             );
 
             return (
-              <div className="storyItem" key={group.userId}>
+              <div
+  className="storyItem"
+  key={group.userId}
+  style={{
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: 6
+  }}
+>
                 <div
                   className="avatar"
                   style={{
