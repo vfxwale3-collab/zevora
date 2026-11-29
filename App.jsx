@@ -1333,13 +1333,58 @@ const otherStoryGroups = storyGroups.filter(
           
 <div className="story">
   <div className="storyItem">
-    <div
-      className="avatar"
-      style={{
-        position: "relative",
-        border: ownStoryGroup ? "3px solid #7956C9" : "2px solid #555"
-      }}
-    >
+    
+<div
+  style={{
+    position: "relative",
+    display: "inline-block",
+    overflow: "visible"
+  }}
+>
+  <div
+    className="avatar"
+    style={{
+      border: ownStoryGroup ? "3px solid #7956C9" : "2px solid #555"
+    }}
+  >
+    {profileImage ? (
+      <img
+        src={profileImage}
+        alt="Your profile"
+        style={{
+          width: "100%",
+          height: "100%",
+          borderRadius: "50%",
+          objectFit: "cover"
+        }}
+      />
+    ) : (
+      (username || "Y").charAt(0).toUpperCase()
+    )}
+  </div>
+
+  <span
+    style={{
+      position: "absolute",
+      right: -4,
+      bottom: -2,
+      zIndex: 5,
+      width: 21,
+      height: 21,
+      borderRadius: "50%",
+      background: "#7956C9",
+      color: "white",
+      border: "2px solid #09090D",
+      display: "grid",
+      placeItems: "center",
+      fontSize: 15,
+      lineHeight: 1
+    }}
+  >
+    +
+  </span>
+</div>
+
       {profileImage ? (
         <img
           src={profileImage}
