@@ -1284,171 +1284,9 @@ function ResetPassword() {
     );
   }
 
-  function Home() {
-    const visiblePosts = tab==="Following"
-      ? posts
-      : [...posts].sort((a,b) => b.likes-a.likes);
-    
-const storyGroups = Object.values(
-  stories.reduce((groups, story) => {
-    if (!groups[story.user_id]) {
-      groups[story.user_id] = {
-        userId: story.user_id,
-        items: []
-      };
-    }
-
-    groups[story.user_id].items.push(story);
-    return groups;
-  }, {})
-);
-
-const ownStoryGroup = storyGroups.find(
-  group => group.userId === authUser?.id
-);
-
-const otherStoryGroups = storyGroups.filter(
-  group => group.userId !== authUser?.id
-);
-    
-    return (
-      <>
-        <style>{`
-          @keyframes heartPop {
-            0%{transform:scale(.7)}
-            55%{transform:scale(1.35)}
-            100%{transform:scale(1)}
-          }
-        `}</style>
-        <Header/>
-        <main className="content">
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-            <div>
-              <h2 style={{margin:"0 0 4px"}}>Your world.</h2>
-              <span className="muted smallText">A little inspiration for today</span>
-            </div>
-            <span className="purple">✦ Discover life</span>
-          </div>
-
-          
-<div className="story">
-  <div className="storyItem">
-    
-<div
-  style={{
-    position: "relative",
-    display: "inline-block",
-    overflow: "visible"
-  }}
->
-  <div
-    className="avatar"
-    style={{
-      border: ownStoryGroup ? "3px solid #7956C9" : "2px solid #555"
-    }}
-  >
-    {profileImage ? (
-      <img
-        src={profileImage}
-        alt="Your profile"
-        style={{
-          width: "100%",
-          height: "100%",
-          borderRadius: "50%",
-          objectFit: "cover"
-        }}
-      />
-    ) : (
-      (username || "Y").charAt(0).toUpperCase()
-    )}
-  </div>
-
-  <span
-    style={{
-      position: "absolute",
-      right: -4,
-      bottom: -2,
-      zIndex: 5,
-      width: 21,
-      height: 21,
-      borderRadius: "50%",
-      background: "#7956C9",
-      color: "white",
-      border: "2px solid #09090D",
-      display: "grid",
-      placeItems: "center",
-      fontSize: 15,
-      lineHeight: 1
-    }}
-  >
-    +
-  </span>
-</div>
-
-      {profileImage ? (
-        <img
-          src={profileImage}
-          alt="Your profile"
-          style={{
-            width: "100%",
-            height: "100%",
-            borderRadius: "50%",
-            objectFit: "cover"
-          }}
-        />
-      ) : (
-        (username || "Y").charAt(0).toUpperCase()
-      )}
-
-      <span
-        style={{
-          position: "absolute",
-          right: -3,
-          bottom: -3,
-          width: 19,
-          height: 19,
-          borderRadius: "50%",
-          background: "#7956C9",
-          color: "white",
-          border: "2px solid #09090D",
-          display: "grid",
-          placeItems: "center",
-          fontSize: 14
-        }}
-      >
-        +
-      </span>
-    </div>
-    Your story
-  </div>
-
-  {otherStoryGroups.map(group => {
-    const profile = storyProfiles[group.userId];
-    const name = profile?.username || profile?.full_name || "User";
-    const allViewed = group.items.every(story =>
-      viewedStoryIds.includes(story.id)
-    );
-
-    return (
-      <div className="storyItem" key={group.userId}>
-        <div
-          className="avatar"
-          style={{
-            border: allViewed ? "2px solid #555" : "3px solid #7956C9",
-            padding: 2
-          }}
-        >
-          {profile?.avatar_url ? (
-            <img
-              src={profile.avatar_url}
-              alt={name}
-              style={{
-                width: "100%",
-                height: "100%",
-              }
-
-   
- function Home() {
+  
+      
+function Home() {
   const visiblePosts = tab === "Following"
     ? posts
     : [...posts].sort((a, b) => b.likes - a.likes);
@@ -1630,7 +1468,11 @@ const otherStoryGroups = storyGroups.filter(
       <BottomNav />
     </>
   );
-}}
+}
+  
+   
+ 
+                        
     
                 
     function Explore() {
