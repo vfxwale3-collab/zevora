@@ -1288,7 +1288,29 @@ function ResetPassword() {
     const visiblePosts = tab==="Following"
       ? posts
       : [...posts].sort((a,b) => b.likes-a.likes);
+    
+const storyGroups = Object.values(
+  stories.reduce((groups, story) => {
+    if (!groups[story.user_id]) {
+      groups[story.user_id] = {
+        userId: story.user_id,
+        items: []
+      };
+    }
 
+    groups[story.user_id].items.push(story);
+    return groups;
+  }, {})
+);
+
+const ownStoryGroup = storyGroups.find(
+  group => group.userId === authUser?.id
+);
+
+const otherStoryGroups = storyGroups.filter(
+  group => group.userId !== authUser?.id
+);
+    
     return (
       <>
         <style>{`
@@ -1308,16 +1330,90 @@ function ResetPassword() {
             <span className="purple">✦ Discover life</span>
           </div>
 
-          <div className="story">
-            {["Your story","Aarav","Kiara","Dev","Maya","Ishaan"].map((name,index) => (
-              <div className="storyItem" key={name}>
-                <div className="avatar" style={{background:["#292530","#7956C9","#B45E9B","#397E9C","#9A7144","#437A65"][index]}}>
-                  {index===0?"＋":name[0]}
-                </div>
-                {name}
-              </div>
-            ))}
-          </div>
+          
+<div className="story">
+  <div className="storyItem">
+    <div
+      className="avatar"
+      style={{
+        position: "relative",
+        border: ownStoryGroup ? "3px solid #7956C9" : "2px solid #555"
+      }}
+    >
+      {profileImage ? (
+        <img
+          src={profileImage}
+          alt="Your profile"
+          style={{
+            width: "100%",
+            height: "100%",
+            borderRadius: "50%",
+            objectFit: "cover"
+          }}
+        />
+      ) : (
+        (username || "Y").charAt(0).toUpperCase()
+      )}
+
+      <span
+        style={{
+          position: "absolute",
+          right: -3,
+          bottom: -3,
+          width: 19,
+          height: 19,
+          borderRadius: "50%",
+          background: "#7956C9",
+          color: "white",
+          border: "2px solid #09090D",
+          display: "grid",
+          placeItems: "center",
+          fontSize: 14
+        }}
+      >
+        +
+      </span>
+    </div>
+    Your story
+  </div>
+
+  {otherStoryGroups.map(group => {
+    const profile = storyProfiles[group.userId];
+    const name = profile?.username || profile?.full_name || "User";
+    const allViewed = group.items.every(story =>
+      viewedStoryIds.includes(story.id)
+    );
+
+    return (
+      <div className="storyItem" key={group.userId}>
+        <div
+          className="avatar"
+          style={{
+            border: allViewed ? "2px solid #555" : "3px solid #7956C9",
+            padding: 2
+          }}
+        >
+          {profile?.avatar_url ? (
+            <img
+              src={profile.avatar_url}
+              alt={name}
+              style={{
+                width: "100%",
+                height: "100%",
+                borderRadius: "50%",
+                objectFit: "cover"
+              }}
+            />
+          ) : (
+            name.charAt(0).toUpperCase()
+          )}
+        </div>
+        {name}
+      </div>
+    );
+  })}
+</div>
+
 
           <div className="tabs">
             {["Following","Discover"].map(item => (
