@@ -233,56 +233,6 @@ const checkUsername = (value) => {
     /[A-Z]/.test(value) && /[0-9]/.test(value) &&
     /[^A-Za-z0-9]/.test(value);
 
-  const finishSignup = async () => {
-  if (!validPassword(password)) {
-    return alert("Password does not meet all security requirements.");
-  }
-
-  if (contactType !== "email") {
-    return alert("Please sign up using email for now. Mobile signup is coming soon.");
-  }
-
-  const emailAddress = contact.trim().toLowerCase();
-
-  if (!emailAddress) {
-    return alert("Please enter your email address.");
-  }
-
-  try {
-    const { data, error } = await supabase.auth.signUp({
-      email: emailAddress,
-      password: password,
-      options: {
-        data: {
-          username: usernameInput,
-          full_name: fullName
-        }
-      }
-    });
-
-    if (error) {
-      return alert(error.message);
-    }
-
-    setEmail(emailAddress);
-    setUsername(usernameInput);
-    setPassword("");
-    setLoginIdentity("");
-
-    if (data.session) {
-      setWelcomeType("new");
-      go("Success");
-    } else {
-      alert("Account created! Please check your email and confirm your account before logging in.");
-      go("Welcome");
-    }
-
-  } catch (error) {
-    alert("Signup failed: " + error.message);
-  }
-};
-
-  
 
 const finishSignup = async () => {
   if (isSigningUp) return;
@@ -338,6 +288,7 @@ const finishSignup = async () => {
     setIsSigningUp(false);
   }
 };
+
 
   const finishReset = () => {
     if (!validPassword(newPassword)) return alert("Choose a stronger password.");
