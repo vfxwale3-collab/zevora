@@ -30,6 +30,7 @@ export default function App() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [profileImage, setProfileImage] = useState("");
+  const [authUser, setAuthUser] = useState(null);
   const [usernameInput, setUsernameInput] = useState("");
   const [usernameAvailable, setUsernameAvailable] = useState(false);
 
