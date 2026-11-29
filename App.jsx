@@ -1445,8 +1445,10 @@ const otherStoryGroups = storyGroups.filter(
               style={{
                 width: "100%",
                 height: "100%",
+              }
 
-function Home() {
+   
+ function Home() {
   const visiblePosts = tab === "Following"
     ? posts
     : [...posts].sort((a, b) => b.likes - a.likes);
@@ -1628,10 +1630,10 @@ function Home() {
       <BottomNav />
     </>
   );
-}
-
-  
-  function Explore() {
+}}
+    
+                
+    function Explore() {
     const interests = ["Photography","Travel","Art & Design",
       "Lifestyle","Technology","Fashion"];
     const filtered = interests.filter(item =>
