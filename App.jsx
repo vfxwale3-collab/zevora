@@ -113,9 +113,14 @@ useEffect(() => {
     }
 
     if (event === "SIGNED_OUT") {
-      setPassword("");
-      setLoginIdentity("");
-      setPage("Welcome");
+  setAuthUser(null);
+  setProfileImage("");
+  setUsername("");
+  setFullName("");
+  setEmail("");
+  setPassword("");
+  setLoginIdentity("");
+  setPage("Welcome");
     }
   });
 
