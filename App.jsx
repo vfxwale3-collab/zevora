@@ -1356,6 +1356,7 @@ function Home() {
         <div className="story">
           <div
   className="storyItem"
+            onClick={() => openStory(authUser.id)}
   style={{
     display: "flex",
     flexDirection: "column",
@@ -1427,6 +1428,7 @@ function Home() {
               <div
   className="storyItem"
   key={group.userId}
+                onClick={() => openStory(group.userId)}
   style={{
     display: "flex",
     flexDirection: "column",
