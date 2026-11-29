@@ -36,6 +36,11 @@ export default function App() {
   const usernameCheckTimer = useRef(null);
   const usernameCheckRequest = useRef(0);
 
+  
+const [isLoggingIn, setIsLoggingIn] = useState(false);
+const [isSigningUp, setIsSigningUp] = useState(false);
+  
+  
   const [welcomeType, setWelcomeType] = useState("new");
   const [loginIdentity, setLoginIdentity] = useState("");
 
@@ -277,51 +282,63 @@ const checkUsername = (value) => {
   }
 };
 
-  const finishLogin = async () => {
-  if (!loginIdentity.trim() || !password.trim()) {
-    return alert("Enter your email and password.");
+  
+
+const finishSignup = async () => {
+  if (isSigningUp) return;
+
+  if (!validPassword(password)) {
+    return alert("Password does not meet all security requirements.");
   }
 
-  const emailAddress = loginIdentity.trim().toLowerCase();
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
-    return alert("Please enter your registered email address.");
+  if (contactType !== "email") {
+    return alert("Please sign up using email for now. Mobile signup is coming soon.");
   }
+
+  const emailAddress = contact.trim().toLowerCase();
+
+  if (!emailAddress) {
+    return alert("Please enter your email address.");
+  }
+
+  setIsSigningUp(true);
 
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signUp({
       email: emailAddress,
-      password: password
+      password: password,
+      options: {
+        data: {
+          username: usernameInput,
+          full_name: fullName
+        }
+      }
     });
 
     if (error) {
       return alert(error.message);
     }
 
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("username, full_name")
-      .eq("id", data.user.id)
-      .maybeSingle();
-
-    if (profileError) {
-      console.error("Profile loading error:", profileError.message);
-      alert("Login successful, but profile could not be loaded. Please check your database permissions.");
-    }
-
-    if (profile) {
-      setUsername(profile.username || "");
-      setFullName(profile.full_name || "");
-    }
-
     setEmail(emailAddress);
-    setWelcomeType("back");
-    go("Success");
+    setUsername(usernameInput);
+    setPassword("");
+    setLoginIdentity("");
+
+    if (data.session) {
+      setWelcomeType("new");
+      go("Success");
+    } else {
+      alert("Account created! Please check your email and confirm your account before logging in.");
+      go("Welcome");
+    }
 
   } catch (error) {
-    alert("Login failed: " + error.message);
+    alert("Signup failed: " + error.message);
+  } finally {
+    setIsSigningUp(false);
   }
 };
+
   const finishReset = () => {
     if (!validPassword(newPassword)) return alert("Choose a stronger password.");
     if (newPassword !== confirmPassword) return alert("Passwords do not match.");
@@ -584,9 +601,16 @@ function Login() {
             </button>
           </div>
 
-          <button className="btn" type="submit">
-            Login →
-          </button>
+          
+<button
+  className="btn"
+  type="submit"
+  disabled={isLoggingIn}
+  style={{opacity: isLoggingIn ? 0.7 : 1}}
+>
+  {isLoggingIn ? "Logging in..." : "Login →"}
+</button>
+
         </form>
 
         <div style={{textAlign:"center", marginTop:25}}>
@@ -930,13 +954,16 @@ function CreatePassword() {
 
         <PasswordRules value={password} />
 
-        <button
-          className="btn"
-          type="submit"
-          disabled={!validPassword(password)}
-        >
-          Create My Account →
-        </button>
+        
+<button
+  className="btn"
+  type="submit"
+  disabled={!validPassword(password) || isSigningUp}
+  style={{opacity: isSigningUp ? 0.7 : 1}}
+>
+  {isSigningUp ? "Creating account..." : "Create My Account →"}
+</button>
+
       </form>
     )
   });
