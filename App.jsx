@@ -31,6 +31,10 @@ export default function App() {
 
   const [profileImage, setProfileImage] = useState("");
   const [authUser, setAuthUser] = useState(null);
+  const [stories, setStories] = useState([]);
+const [storyProfiles, setStoryProfiles] = useState({});
+const [viewedStoryIds, setViewedStoryIds] = useState([]);
+const [isLoadingStories, setIsLoadingStories] = useState(false);
   const [usernameInput, setUsernameInput] = useState("");
   const [usernameAvailable, setUsernameAvailable] = useState(false);
 
@@ -129,6 +133,105 @@ useEffect(() => {
     subscription.unsubscribe();
   };
 }, []);
+  
+useEffect(() => {
+  if (!authUser) {
+    setStories([]);
+    setStoryProfiles({});
+    setViewedStoryIds([]);
+    return;
+  }
+
+  let active = true;
+
+  const loadStories = async () => {
+    setIsLoadingStories(true);
+
+    try {
+      const { data: storyData, error: storyError } = await supabase
+        .from("stories")
+        .select("id, user_id, media_url, media_type, created_at, expires_at")
+        .gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: false });
+
+      if (storyError) throw storyError;
+
+      const currentStories = storyData || [];
+
+      if (currentStories.length === 0) {
+        if (active) {
+          setStories([]);
+          setStoryProfiles({});
+          setViewedStoryIds([]);
+        }
+        return;
+      }
+
+      const userIds = [...new Set(currentStories.map(story => story.user_id))];
+
+      const [profileResult, viewsResult] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("id, username, full_name, avatar_url")
+          .in("id", userIds),
+
+        supabase
+          .from("story_views")
+          .select("story_id")
+          .eq("viewer_id", authUser.id)
+      ]);
+
+      if (profileResult.error) throw profileResult.error;
+
+      if (viewsResult.error) throw viewsResult.error;
+
+      const profileMap = {};
+
+      (profileResult.data || []).forEach(profile => {
+        profileMap[profile.id] = profile;
+      });
+
+      const viewedIds = (viewsResult.data || []).map(view => view.story_id);
+
+      const storiesWithUrls = await Promise.all(
+        currentStories.map(async story => {
+          const { data, error } = await supabase.storage
+            .from("stories")
+            .createSignedUrl(story.media_url, 3600);
+
+          if (error) {
+            console.error("Story media error:", error.message);
+          }
+
+          return {
+            ...story,
+            signedUrl: data?.signedUrl || ""
+          };
+        })
+      );
+
+      if (!active) return;
+
+      setStories(storiesWithUrls);
+      setStoryProfiles(profileMap);
+      setViewedStoryIds(viewedIds);
+
+    } catch (error) {
+      console.error("Stories loading error:", error.message);
+    } finally {
+      if (active) {
+        setIsLoadingStories(false);
+      }
+    }
+  };
+
+  loadStories();
+
+  return () => {
+    active = false;
+  };
+}, [authUser]);
+  
 
 const go = (nextPage) => {
   setPage(nextPage);
