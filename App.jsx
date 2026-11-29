@@ -234,6 +234,59 @@ const checkUsername = (value) => {
     /[^A-Za-z0-9]/.test(value);
 
 
+const finishLogin = async () => {
+  if (isLoggingIn) return;
+
+  if (!loginIdentity.trim() || !password.trim()) {
+    return alert("Enter your email and password.");
+  }
+
+  const emailAddress = loginIdentity.trim().toLowerCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
+    return alert("Please enter your registered email address.");
+  }
+
+  setIsLoggingIn(true);
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: emailAddress,
+      password: password
+    });
+
+    if (error) {
+      return alert(error.message);
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("username, full_name")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error("Profile loading error:", profileError.message);
+      alert("Login successful, but profile could not be loaded. Please check your database permissions.");
+    }
+
+    if (profile) {
+      setUsername(profile.username || "");
+      setFullName(profile.full_name || "");
+    }
+
+    setEmail(emailAddress);
+    setWelcomeType("back");
+    go("Success");
+
+  } catch (error) {
+    alert("Login failed: " + error.message);
+  } finally {
+    setIsLoggingIn(false);
+  }
+};
+  
+  
 const finishSignup = async () => {
   if (isSigningUp) return;
 
