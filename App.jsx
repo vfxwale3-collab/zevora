@@ -80,7 +80,7 @@ useEffect(() => {
   const restoreProfile = async (user) => {
     const { data: profile, error } = await supabase
       .from("profiles")
-      .select("username, full_name")
+      .select("username, full_name, avatar_url")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -95,6 +95,7 @@ useEffect(() => {
     setUsername(
       profile?.username || user.user_metadata?.username || ""
     );
+    setProfileImage(profile?.avatar_url || "");
 
     setFullName(
       profile?.full_name || user.user_metadata?.full_name || ""
@@ -106,7 +107,7 @@ useEffect(() => {
   const {
     data: { subscription }
   } = supabase.auth.onAuthStateChange((event, session) => {
-
+        setAuthUser(session?.user || null);
     if (event === "INITIAL_SESSION" && session?.user) {
       Promise.resolve().then(() => restoreProfile(session.user));
     }
