@@ -234,7 +234,17 @@ useEffect(() => {
   };
 }, [authUser]);
   
+const openStory = (userId) => {
+  const userStories = stories.filter(
+    story => story.user_id === userId
+  );
 
+  if (userStories.length === 0) return;
+
+  setActiveStoryUserId(userId);
+  setActiveStoryIndex(0);
+};
+  
 const go = (nextPage) => {
   setPage(nextPage);
   window.scrollTo({ top: 0, behavior: "smooth" });
