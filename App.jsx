@@ -35,6 +35,8 @@ export default function App() {
 const [storyProfiles, setStoryProfiles] = useState({});
 const [viewedStoryIds, setViewedStoryIds] = useState([]);
 const [isLoadingStories, setIsLoadingStories] = useState(false);
+  const [activeStoryUserId, setActiveStoryUserId] = useState(null);
+const [activeStoryIndex, setActiveStoryIndex] = useState(0);
   const [usernameInput, setUsernameInput] = useState("");
   const [usernameAvailable, setUsernameAvailable] = useState(false);
 
