@@ -268,7 +268,7 @@ const finishLogin = async () => {
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("username, full_name")
+      .select("username, full_name, avatar_url")
       .eq("id", data.user.id)
       .maybeSingle();
 
@@ -278,8 +278,9 @@ const finishLogin = async () => {
     }
 
     if (profile) {
-      setUsername(profile.username || "");
-      setFullName(profile.full_name || "");
+  setUsername(profile.username || "");
+  setFullName(profile.full_name || "");
+  setProfileImage(profile.avatar_url || "");
     }
 
     setEmail(emailAddress);
