@@ -1508,7 +1508,99 @@ const activeStoryName =
             <PostCard key={post.id} post={post} />
           ))}
       </main>
+  
+      {activeStory && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            background: "#08080D",
+            display: "flex",
+            flexDirection: "column",
+            color: "white"
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "18px 16px",
+              background: "#08080D"
+            }}
+          >
+            <div>
+              <strong>{activeStoryName}</strong>
+              <div
+                style={{
+                  fontSize: 12,
+                  color: "#999",
+                  marginTop: 3
+                }}
+              >
+                Story
+              </div>
+            </div>
 
+            <button
+              onClick={() => {
+                setActiveStoryUserId(null);
+                setActiveStoryIndex(0);
+              }}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: "white",
+                fontSize: 28,
+                cursor: "pointer"
+              }}
+            >
+              ×
+            </button>
+          </div>
+
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "hidden"
+            }}
+          >
+            {activeStory.signedUrl ? (
+              activeStory.media_type === "video" ? (
+                <video
+                  src={activeStory.signedUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  style={{
+                    width: "100%",
+                    maxHeight: "100%",
+                    objectFit: "contain"
+                  }}
+                />
+              ) : (
+                <img
+                  src={activeStory.signedUrl}
+                  alt="Story"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain"
+                  }}
+                />
+              )
+            ) : (
+              <p>Unable to load this story.</p>
+            )}
+          </div>
+        </div>
+      )}
+      
+      
       <BottomNav />
     </>
   );
