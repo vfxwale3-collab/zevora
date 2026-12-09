@@ -1324,7 +1324,20 @@ function Home() {
   const otherStoryGroups = storyGroups.filter(
     group => group.userId !== authUser?.id
   );
+const activeStoryItems = stories.filter(
+  story => story.user_id === activeStoryUserId
+);
 
+const activeStory = activeStoryItems[activeStoryIndex];
+
+const activeStoryProfile = storyProfiles[activeStoryUserId];
+
+const activeStoryName =
+  activeStoryUserId === authUser?.id
+    ? "Your story"
+    : activeStoryProfile?.username ||
+      activeStoryProfile?.full_name ||
+      "User";
   return (
     <>
       <style>{`
