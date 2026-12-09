@@ -244,6 +244,57 @@ const openStory = (userId) => {
   setActiveStoryUserId(userId);
   setActiveStoryIndex(0);
 };
+
+useEffect(() => {
+  if (!activeStoryUserId || !authUser) return;
+
+  if (activeStoryUserId === authUser.id) return;
+
+  const selectedStories = stories.filter(
+    story => story.user_id === activeStoryUserId
+  );
+
+  const currentStory = selectedStories[activeStoryIndex];
+
+  if (!currentStory) return;
+
+  let active = true;
+
+  const recordStoryView = async () => {
+    const { error } = await supabase
+      .from("story_views")
+      .upsert(
+        {
+          story_id: currentStory.id,
+          viewer_id: authUser.id,
+          viewed_at: new Date().toISOString()
+        },
+        {
+          onConflict: "story_id,viewer_id"
+        }
+      );
+
+    if (error) {
+      console.error("Story view error:", error.message);
+      return;
+    }
+
+    if (active) {
+      setViewedStoryIds(previous =>
+        previous.includes(currentStory.id)
+          ? previous
+          : [...previous, currentStory.id]
+      );
+    }
+  };
+
+  recordStoryView();
+
+  return () => {
+    active = false;
+  };
+}, [activeStoryUserId, activeStoryIndex, stories, authUser]);
+  
   
 const go = (nextPage) => {
   setPage(nextPage);
