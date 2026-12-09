@@ -270,7 +270,8 @@ useEffect(() => {
           viewed_at: new Date().toISOString()
         },
         {
-          onConflict: "story_id,viewer_id"
+  onConflict: "story_id,viewer_id",
+  ignoreDuplicates: true
         }
       );
 
